@@ -1,0 +1,20 @@
+# 🌐 Bilingual Text Translator
+
+A simple yet powerful Python tool that translates text or entire `.txt` files into multiple languages using `deep-translator` (Google Translate backend).  
+Perfect for **translators**, **developers**, **content creators**, and **language learners**.
+
+---
+
+## 🚀 Features
+- Translate **inline text** or **full text files**.
+- Support multiple target languages in one command.
+- Preserve original formatting for file translations.
+- No API keys or paid subscriptions required.
+
+---
+
+## 📦 Installation
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yourusername/bilingual-text-translator.git
+   cd bilingual-text-translator

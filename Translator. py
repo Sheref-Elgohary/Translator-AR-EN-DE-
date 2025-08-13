@@ -1,0 +1,94 @@
+"""
+Bilingual Text Translator
+-------------------------
+A Python script to translate text or entire .txt files into one or more target languages.
+Uses the 'deep-translator' library with Google Translate as the backend.
+Author: Your Name
+"""
+
+import argparse
+from deep_translator import GoogleTranslator
+import os
+
+
+def translate_text(source_lang: str, target_langs: list, text: str) -> dict:
+    """
+    Translate a given text into one or more target languages.
+
+    Args:
+        source_lang (str): Source language code (e.g., 'en', 'ar', 'de').
+        target_langs (list): List of target language codes.
+        text (str): The text to translate.
+
+    Returns:
+        dict: A dictionary mapping target language codes to translated text.
+    """
+    results = {}
+    for lang in target_langs:
+        translated = GoogleTranslator(source=source_lang, target=lang).translate(text)
+        results[lang] = translated
+    return results
+
+
+def translate_file(source_lang: str, target_langs: list, infile: str) -> None:
+    """
+    Translate the contents of a text file into one or more target languages.
+
+    Args:
+        source_lang (str): Source language code.
+        target_langs (list): List of target language codes.
+        infile (str): Path to the input text file.
+
+    Raises:
+        FileNotFoundError: If the input file does not exist.
+    """
+    if not os.path.exists(infile):
+        raise FileNotFoundError(f"File '{infile}' not found.")
+
+    # Read file content
+    with open(infile, "r", encoding="utf-8") as f:
+        content = f.readlines()
+
+    # Translate and save for each target language
+    for lang in target_langs:
+        output_file = f"{os.path.splitext(infile)[0]}_{lang}.txt"
+        with open(output_file, "w", encoding="utf-8") as f_out:
+            for line in content:
+                stripped_line = line.strip()
+                if stripped_line:
+                    translated_line = GoogleTranslator(source=source_lang, target=lang).translate(stripped_line)
+                    f_out.write(translated_line + "\n")
+                else:
+                    f_out.write("\n")  # Preserve blank lines
+        print(f"✅ File translated to {lang}: {output_file}")
+
+
+def main():
+    """
+    Main function to parse command-line arguments and execute translation.
+    """
+    parser = argparse.ArgumentParser(description="Bilingual Text Translator")
+    parser.add_argument("--source", required=True, help="Source language code (e.g., en, ar, de)")
+    parser.add_argument("--targets", nargs="+", required=True, help="Target language codes (e.g., ar de)")
+    parser.add_argument("--text", help="Text to translate")
+    parser.add_argument("--infile", help="Path to a text file to translate")
+
+    args = parser.parse_args()
+
+    # Validate input
+    if not args.text and not args.infile:
+        parser.error("Please provide either --text or --infile.")
+
+    # Translate inline text
+    if args.text:
+        translations = translate_text(args.source, args.targets, args.text)
+        for lang, result in translations.items():
+            print(f"[{args.source} → {lang}]: {result}")
+
+    # Translate file
+    if args.infile:
+        translate_file(args.source, args.targets, args.infile)
+
+
+if __name__ == "__main__":
+    main()
